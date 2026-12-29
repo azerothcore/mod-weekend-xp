@@ -822,7 +822,7 @@ public:
         return mod->HandleGetCurrentConfigCommand(handler);
     }
 
-    static bool HandleJoyousJourneysCommand(ChatHandler* handler, bool enable)
+    static bool HandleJoyousJourneysCommand(ChatHandler* handler, Optional<bool> enableArg)
     {
         DoubleXpWeekend* mod = DoubleXpWeekend::instance();
         if (!mod->IsJoyousJourneysActive())
@@ -833,9 +833,13 @@ public:
             return true;
         }
 
-        handler->GetPlayer()->UpdatePlayerSetting("mod-double-xp-weekend", SETTING_WEEKEND_XP_JOYOUS_JOURNEYS, !enable);
+        Player* player = handler->GetPlayer();
+        if (enableArg)
+            player->UpdatePlayerSetting("mod-double-xp-weekend", SETTING_WEEKEND_XP_JOYOUS_JOURNEYS, !*enableArg);
+
+        bool const enabled = !player->GetPlayerSetting("mod-double-xp-weekend", SETTING_WEEKEND_XP_JOYOUS_JOURNEYS).IsEnabled();
         // 14 "enabled", 15 "disabled"
-        handler->PSendModuleSysMessage("mod-weekend-xp", enable ? 14 : 15);
+        handler->PSendModuleSysMessage("mod-weekend-xp", enabled ? 14 : 15);
         return true;
     }
 
